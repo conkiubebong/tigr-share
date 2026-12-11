@@ -1,0 +1,25 @@
+"""Runtime platform detection for tigr-share.
+
+Returned strings match the target identifiers in update.json:
+  "android"  — /system/build.prop is present (all AOSP devices)
+  "windows"  — C:\\Windows directory is present
+  "linux"    — anything else (Linux x64, macOS, unknown)
+
+The check runs once at module load time (top-level assignment).
+"""
+
+import fs
+
+
+def _detect() -> str:
+    """Return the platform token for the current host."""
+    # Android always ships /system/build.prop.
+    if fs.exists("/system/build.prop"):
+        return "android"
+    # Windows ships C:\Windows on every supported build.
+    if fs.exists("C:\\Windows"):
+        return "windows"
+    return "linux"
+
+
+_PLATFORM: str = _detect()

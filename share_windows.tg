@@ -1,0 +1,104 @@
+"""Windows share backend — clipboard fallback via PowerShell.
+
+Windows does not expose a command-line share sheet.  The best user-space
+fallback is the clipboard: copy the content there and notify the user so
+they can paste it into any target application.
+
+Source: logic ported from `tauri-plugin-share` (MIT/Apache-2.0).
+
+Usage:
+
+    from share_windows import share, can_share, ShareContent
+
+    c = ShareContent()
+    c.text = "Hello from Tigr"
+    ok = share(c)   # writes to clipboard and prints a line
+"""
+
+from proc_command import ProcCommand
+from proc_windows import proc_run
+
+
+class ShareContent:
+    """Content bundle for a share operation.
+
+    All fields are optional; at least one of *text*, *url* or *file_path*
+    should be set for a meaningful share.
+    """
+    text: str
+    title: str
+    url: str
+    file_path: str
+
+    def __init__(self) -> None:
+        """Initialise an empty ShareContent."""
+        self.text = ""
+        self.title = ""
+        self.url = ""
+        self.file_path = ""
+
+
+def can_share() -> bool:
+    """Returns False: Windows has no native command-line share sheet.
+
+    The clipboard fallback copies the content but does not open a picker UI.
+    """
+    return False
+
+
+def _set_clipboard(text: str) -> bool:
+    """Write *text* to the Windows clipboard via PowerShell Set-Clipboard.
+
+    Returns True when the PowerShell one-liner exits 0.
+    Single-quote characters in *text* are escaped as '' (PowerShell rule).
+    """
+    safe = ""
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c == "'":
+            safe = safe + "''"
+        else:
+            safe = safe + c
+        i = i + 1
+    snippet = "Set-Clipboard -Value '" + safe + "'"
+    cmd = ProcCommand("powershell")
+    cmd.arg("-NoProfile")
+    cmd.arg("-NonInteractive")
+    cmd.arg("-Command")
+    cmd.arg(snippet)
+    result = proc_run(cmd)
+    return result.started and result.code == 0
+
+
+def share(content: ShareContent) -> bool:
+    """Copy *content* to the clipboard and print a notification.
+
+    Text and URL are combined (newline-separated when both are present).
+    When only ``file_path`` is set the path itself is copied.
+    Returns True when the clipboard write succeeds.
+    """
+    effective_text = content.text
+    if content.url != "":
+        if effective_text != "":
+            effective_text = effective_text + "\n" + content.url
+        else:
+            effective_text = content.url
+
+    if effective_text != "":
+        ok = _set_clipboard(effective_text)
+        if ok:
+            if content.title != "":
+                print("[share] '" + content.title + "' copied to clipboard.")
+            else:
+                print("[share] Text copied to clipboard.")
+        return ok
+
+    if content.file_path != "":
+        ok = _set_clipboard(content.file_path)
+        if ok:
+            print("[share] File path copied to clipboard: " + content.file_path)
+        return ok
+
+    return False

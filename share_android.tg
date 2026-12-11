@@ -1,0 +1,123 @@
+"""Android share backend — fires android.intent.action.SEND via `am start`.
+
+Requires Android (android-arm64 or android-armv7) and the `am` activity-manager
+tool on PATH, which is always the case for user-space processes on AOSP.
+
+Source: logic ported from `tauri-plugin-share` (MIT/Apache-2.0).
+
+Usage:
+
+    from share_android import share, can_share, ShareContent
+
+    c = ShareContent()
+    c.text = "Hello from Tigr"
+    c.title = "My subject"
+    ok = share(c)
+"""
+
+from proc_command import ProcCommand
+from proc_linux import proc_run
+
+
+class ShareContent:
+    """Content bundle for a share operation.
+
+    All fields are optional; at least one of *text*, *url* or *file_path*
+    should be set for a meaningful share.
+    """
+    text: str
+    title: str
+    url: str
+    file_path: str
+
+    def __init__(self) -> None:
+        """Initialise an empty ShareContent."""
+        self.text = ""
+        self.title = ""
+        self.url = ""
+        self.file_path = ""
+
+
+def can_share() -> bool:
+    """Always True on Android."""
+    return True
+
+
+def _am_run(args: list[str]) -> bool:
+    """Build and run an `am start` command; return True on exit-code 0."""
+    cmd = ProcCommand("am")
+    cmd.arg("start")
+    for a in args:
+        cmd.arg(a)
+    result = proc_run(cmd)
+    return result.started and result.code == 0
+
+
+def share(content: ShareContent) -> bool:
+    """Open the Android share sheet with *content*.
+
+    Returns True when `am start` exits 0.  Fires ACTION_SEND with:
+    - ``EXTRA_TEXT`` = text + "\\n" + url (or just one if only one is set)
+    - ``EXTRA_SUBJECT`` = title (when non-empty)
+    - ``EXTRA_STREAM`` = file:// URI (when file_path is non-empty)
+    """
+    # Build effective text: combine text and url.
+    effective_text = content.text
+    if content.url != "":
+        if effective_text != "":
+            effective_text = effective_text + "\n" + content.url
+        else:
+            effective_text = content.url
+
+    if content.file_path != "":
+        # Guess MIME type from extension.
+        mime = "application/octet-stream"
+        dot_pos = -1
+        i = len(content.file_path) - 1
+        while i >= 0:
+            if content.file_path[i] == ".":
+                dot_pos = i
+                i = -1
+            i = i - 1
+        if dot_pos >= 0:
+            ext = content.file_path[dot_pos + 1:]
+            if ext == "png":
+                mime = "image/png"
+            elif ext == "jpg" or ext == "jpeg":
+                mime = "image/jpeg"
+            elif ext == "gif":
+                mime = "image/gif"
+            elif ext == "pdf":
+                mime = "application/pdf"
+            elif ext == "txt":
+                mime = "text/plain"
+        args: list[str] = []
+        args.append("-a")
+        args.append("android.intent.action.SEND")
+        args.append("-t")
+        args.append(mime)
+        if content.title != "":
+            args.append("--es")
+            args.append("android.intent.extra.SUBJECT")
+            args.append(content.title)
+        args.append("--eu")
+        args.append("android.intent.extra.STREAM")
+        args.append("file://" + content.file_path)
+        return _am_run(args)
+
+    if effective_text != "":
+        args: list[str] = []
+        args.append("-a")
+        args.append("android.intent.action.SEND")
+        args.append("-t")
+        args.append("text/plain")
+        if content.title != "":
+            args.append("--es")
+            args.append("android.intent.extra.SUBJECT")
+            args.append(content.title)
+        args.append("--es")
+        args.append("android.intent.extra.TEXT")
+        args.append(effective_text)
+        return _am_run(args)
+
+    return False

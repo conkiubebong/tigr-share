@@ -1,0 +1,76 @@
+# test_share_struct.tg — verify ShareContent struct fields and can_share() platform logic.
+#
+# Run with:
+#   e:\github\Tigr\work\release\v0.2.4\payload\daomai.exe run tests\test_share_struct.tg
+# from E:\github\tigr-share  (or add --path tigr_share if the package isn't on the search path)
+#
+# This test does NOT spawn any processes; it only checks:
+#   1. ShareContent default field values
+#   2. can_share() returns bool
+#   3. share_stub.can_share() == False
+#   4. share_stub.share() == False
+# It is intentionally cross-platform and does not need tigr-process.
+
+from tigr_share import ShareContent, can_share
+from share_stub import share as stub_share
+from share_stub import can_share as stub_can_share
+from share_stub import ShareContent as StubContent
+
+ok = True
+
+# 1. Default fields
+c = ShareContent()
+if c.text != "":
+    print("FAIL ShareContent.text default: got '" + c.text + "'")
+    ok = False
+if c.title != "":
+    print("FAIL ShareContent.title default: got '" + c.title + "'")
+    ok = False
+if c.url != "":
+    print("FAIL ShareContent.url default: got '" + c.url + "'")
+    ok = False
+if c.file_path != "":
+    print("FAIL ShareContent.file_path default: got '" + c.file_path + "'")
+    ok = False
+
+# 2. Field assignment
+c.text = "hello"
+c.title = "subject"
+c.url = "https://example.com"
+c.file_path = "/tmp/file.txt"
+if c.text != "hello":
+    print("FAIL ShareContent.text assign")
+    ok = False
+if c.title != "subject":
+    print("FAIL ShareContent.title assign")
+    ok = False
+if c.url != "https://example.com":
+    print("FAIL ShareContent.url assign")
+    ok = False
+if c.file_path != "/tmp/file.txt":
+    print("FAIL ShareContent.file_path assign")
+    ok = False
+
+# 3. can_share() returns bool (just call it; value depends on platform)
+result = can_share()
+if result != True and result != False:
+    print("FAIL can_share() did not return bool")
+    ok = False
+
+# 4. stub backend always returns False
+if stub_can_share() != False:
+    print("FAIL share_stub.can_share() should be False")
+    ok = False
+
+sc = StubContent()
+if stub_share(sc) != False:
+    print("FAIL share_stub.share() should be False")
+    ok = False
+
+sc.text = "test"
+if stub_share(sc) != False:
+    print("FAIL share_stub.share(text) should be False")
+    ok = False
+
+assert ok
+print("ALL OK: True")

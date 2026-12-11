@@ -1,0 +1,68 @@
+"""OS share sheet for Android, iOS and Windows.
+
+Ported from `tauri-plugin-share` (MIT/Apache-2.0).
+
+## Import map
+
+| Platform | Import |
+|---|---|
+| Android (arm64 / armv7) | ``from share_android import share, can_share, ShareContent`` |
+| Windows x64 | ``from share_windows import share, can_share, ShareContent`` |
+| Linux / other | ``from share_stub import share, can_share, ShareContent`` |
+
+``import share`` exposes ``ShareContent`` and ``can_share()``.
+The platform-specific backends above each also export both.
+
+## Example (Android)
+
+```python
+from share_android import share, ShareContent
+
+c = ShareContent()
+c.text = "Hello from Tigr"
+c.title = "Share test"
+ok = share(c)
+```
+
+## Example (Windows)
+
+```python
+from share_windows import share, ShareContent
+
+c = ShareContent()
+c.text = "Hello from Tigr"
+ok = share(c)   # copies to clipboard; prints a notification
+```
+"""
+
+from ._platform import _PLATFORM
+
+
+class ShareContent:
+    """Content bundle for a share operation.
+
+    All fields are optional; at least one of *text*, *url* or *file_path*
+    should be set for a meaningful share.
+    """
+    text: str
+    title: str
+    url: str
+    file_path: str
+
+    def __init__(self) -> None:
+        """Initialise an empty ShareContent."""
+        self.text = ""
+        self.title = ""
+        self.url = ""
+        self.file_path = ""
+
+
+def can_share() -> bool:
+    """Return True when the platform offers a real share UI.
+
+    True on Android; False on Windows and Linux (clipboard fallback only).
+    iOS returns True when native iOS support is added.
+    """
+    if _PLATFORM == "android":
+        return True
+    return False

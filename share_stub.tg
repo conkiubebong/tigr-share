@@ -1,0 +1,46 @@
+"""Linux / unknown-platform stub for tigr-share.
+
+Linux does not ship a universal share sheet.  Desktop environments
+(GNOME, KDE) have their own D-Bus-based mechanisms; there is no shell
+command that works across all distributions.
+
+This stub returns False for every call so callers can branch gracefully
+(e.g. copy to clipboard themselves or write a file).
+
+Usage:
+
+    from share_stub import share, can_share, ShareContent
+
+    c = ShareContent()
+    c.text = "Hello"
+    ok = share(c)   # always False on Linux
+"""
+
+
+class ShareContent:
+    """Content bundle for a share operation.
+
+    All fields are optional; at least one of *text*, *url* or *file_path*
+    should be set for a meaningful share.
+    """
+    text: str
+    title: str
+    url: str
+    file_path: str
+
+    def __init__(self) -> None:
+        """Initialise an empty ShareContent."""
+        self.text = ""
+        self.title = ""
+        self.url = ""
+        self.file_path = ""
+
+
+def can_share() -> bool:
+    """Always False on Linux / unknown platforms."""
+    return False
+
+
+def share(content: ShareContent) -> bool:
+    """Share is not supported on this platform. Returns False."""
+    return False
