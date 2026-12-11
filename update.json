@@ -1,0 +1,10 @@
+{
+  "name": "tigr-share",
+  "description": "OS share sheet for Android, iOS and Windows.",
+  "latest": "",
+  "versions": {},
+  "imports": [
+    "share"
+  ],
+  "verified_targets": []
+}
