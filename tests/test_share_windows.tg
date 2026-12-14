@@ -1,0 +1,104 @@
+# test_share_windows.tg — shared text must reach the clipboard as data, never run as PowerShell.
+#
+# Windows x64 only; needs tigr-process. It OVERWRITES THE CLIPBOARD.
+# Run from the repository folder:
+#   daomai run --path . --path <tigr-process> tests\test_share_windows.tg
+#
+# Every hostile string tries to create a marker file in %TEMP%. The test fails
+# if a marker appears or if the clipboard does not hold the string unchanged.
+
+from proc_command import ProcCommand
+from proc_windows import proc_run, proc_temp_dir, proc_is_file, DeleteFileW
+from share_windows import share, ShareContent
+
+
+def clipboard_is(expected: str) -> bool:
+    cmd = ProcCommand("powershell")
+    cmd.arg("-NoProfile")
+    cmd.arg("-NonInteractive")
+    cmd.arg("-Command")
+    cmd.arg("if ([string]::Equals((Get-Clipboard -Raw), $env:TIGR_SHARE_EXPECT, [StringComparison]::Ordinal)) { exit 0 }; exit 1")
+    cmd.env_set("TIGR_SHARE_EXPECT", expected)
+    return proc_run(cmd).success()
+
+
+def marker_path(name: str) -> str:
+    return proc_temp_dir() + "\\tigr_share_marker_" + name
+
+
+def inject(quote: str, name: str) -> str:
+    """Text that ends a quoted PowerShell string at `quote` and creates a file."""
+    return "a" + quote + "; New-Item -ItemType File -Path $env:TEMP\\tigr_share_marker_" + name + " | Out-Null #"
+
+
+def check(label: str, content: ShareContent, expected: str, marker: str) -> bool:
+    path = marker_path(marker)
+    DeleteFileW(path.encode_utf16z())
+    sent = share(content)
+    good = True
+    if proc_is_file(path):
+        print("FAIL " + label + ": the shared string ran as PowerShell")
+        DeleteFileW(path.encode_utf16z())
+        good = False
+    if not sent:
+        print("FAIL " + label + ": share returned False")
+        good = False
+    elif not clipboard_is(expected):
+        print("FAIL " + label + ": clipboard differs from the shared string")
+        good = False
+    return good
+
+
+def main() -> None:
+    ok = True
+
+    # U+0027 and the typographic quotes PowerShell also accepts.
+    quotes: list[int] = [39, 8216, 8217, 8218, 8219]
+    for q in quotes:
+        name = str(q)
+        payload = inject(chr(q), name)
+
+        c = ShareContent()
+        c.text = payload
+        if not check("text U+" + name, c, payload, name):
+            ok = False
+
+        u = ShareContent()
+        u.url = payload
+        if not check("url U+" + name, u, payload, name):
+            ok = False
+
+        f = ShareContent()
+        f.file_path = payload
+        if not check("file_path U+" + name, f, payload, name):
+            ok = False
+
+    # Ordinary text with characters that mean something to a shell.
+    plain = "it" + chr(8217) + "s \"quoted\" `tick` $env:TEMP $(1+1) %PATH% ; | & " + chr(8220) + "x" + chr(8221) + "\nsecond line " + chr(233) + chr(128512) + " end\\"
+    p = ShareContent()
+    p.text = plain
+    if not check("plain text", p, plain, "plain"):
+        ok = False
+
+    # A NUL cannot be passed to the child: nothing may be written.
+    n = ShareContent()
+    n.text = "a" + chr(0) + "TIGR_SHARE_EXTRA=b"
+    if share(n):
+        print("FAIL text with NUL: share returned True")
+        ok = False
+    if not clipboard_is(plain):
+        print("FAIL text with NUL: clipboard changed")
+        ok = False
+
+    # A long string.
+    long_text = "0123456789" * 3000
+    lt = ShareContent()
+    lt.text = long_text
+    if not check("30000 characters", lt, long_text, "long"):
+        ok = False
+
+    assert ok
+    print("ALL OK: True")
+
+
+main()

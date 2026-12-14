@@ -24,7 +24,7 @@ def main() -> None:
 main()
 ```
 
-Do not pass untrusted text to `share_windows`: some quote characters let it run PowerShell commands. See [Windows](share/docs/windows.md#untrusted-text).
+In release v0.1.1 and earlier, text passed to `share_windows` can run PowerShell commands, so do not give those releases untrusted text. The fix is on `main` and not yet released. See [Windows](share/docs/windows.md#untrusted-text).
 
 ## Imports
 

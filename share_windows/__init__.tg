@@ -50,24 +50,20 @@ def _set_clipboard(text: str) -> bool:
     """Write *text* to the Windows clipboard via PowerShell Set-Clipboard.
 
     Returns True when the PowerShell one-liner exits 0.
-    Single-quote characters in *text* are escaped as '' (PowerShell rule).
+    *text* goes to PowerShell in an environment variable and the command is a
+    constant, so no character of *text* is ever parsed as code.
+    Returns False for text with a NUL, which a variable cannot hold.
     """
-    safe = ""
-    i = 0
-    n = len(text)
-    while i < n:
-        c = text[i]
-        if c == "'":
-            safe = safe + "''"
-        else:
-            safe = safe + c
-        i = i + 1
-    snippet = "Set-Clipboard -Value '" + safe + "'"
+    # A NUL would end the variable and start another one in the child.
+    for ch in text:
+        if ord(ch) == 0:
+            return False
     cmd = ProcCommand("powershell")
     cmd.arg("-NoProfile")
     cmd.arg("-NonInteractive")
     cmd.arg("-Command")
-    cmd.arg(snippet)
+    cmd.arg("Set-Clipboard -Value $env:TIGR_SHARE_TEXT")
+    cmd.env_set("TIGR_SHARE_TEXT", text)
     result = proc_run(cmd)
     return result.started and result.code == 0
 
