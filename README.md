@@ -1,8 +1,6 @@
 # tigr-share
 
-OS share sheet for Android, iOS and Windows.
-
-Ported from [`tauri-plugin-share`](https://github.com/tauri-apps/tauri-plugin-share) (MIT/Apache-2.0).
+Share text, a URL or a file from Tigr. Android gets the system send intent, Windows copies to the clipboard, and a stub returns `False` elsewhere. Ported from [`tauri-plugin-share`](https://github.com/tauri-apps/tauri-plugin-share) (MIT/Apache-2.0). The verified target is Windows x64.
 
 ## Install
 
@@ -10,78 +8,32 @@ Ported from [`tauri-plugin-share`](https://github.com/tauri-apps/tauri-plugin-sh
 daomai install tigr-share
 ```
 
-## Import
+## Quick start
 
-Pick the backend for your target platform.
+This copies the text and URL to the Windows clipboard, replacing what is there.
 
-### Android (android-arm64, android-armv7)
+```tigr
+from share_windows import share, ShareContent
 
-```python
-from share_android import share, can_share, ShareContent
+def main() -> None:
+    c = ShareContent()
+    c.text = "Hello from Tigr"
+    c.url = "https://example.com"
+    print(share(c))    # True when the clipboard was written
 
-c = ShareContent()
-c.text = "Hello from Tigr"
-c.title = "My subject"
-ok = share(c)   # True when am start exits 0
-print(can_share())   # True
+main()
 ```
 
-### Windows (windows-x64)
+Do not pass untrusted text to `share_windows`: some quote characters let it run PowerShell commands. See [Windows](share/docs/windows.md#untrusted-text).
 
-```python
-from share_windows import share, can_share, ShareContent
+## Imports
 
-c = ShareContent()
-c.text = "Hello from Tigr"
-ok = share(c)   # copies to clipboard; prints "[share] Text copied to clipboard."
-print(can_share())   # False — no native share sheet, clipboard only
-```
-
-### Platform-agnostic (struct + can_share only)
-
-```python
-from tigr_share import ShareContent, can_share
-
-c = ShareContent()
-c.text = "Hello"
-c.url = "https://example.com"
-print(can_share())   # True on Android, False elsewhere
-```
-
-### Linux / unknown (stub)
-
-```python
-from share_stub import share, can_share, ShareContent
-
-c = ShareContent()
-c.text = "Hello"
-ok = share(c)        # always False
-print(can_share())   # always False
-```
-
-## ShareContent fields
-
-| Field | Type | Description |
+| Import | Gives | Page |
 |---|---|---|
-| `text` | `str` | Plain text to share |
-| `title` | `str` | Optional subject / title (Android: `EXTRA_SUBJECT`) |
-| `url` | `str` | Optional URL (appended to text with a newline when both are set) |
-| `file_path` | `str` | Optional file to share (Android only: `ACTION_SEND` + `EXTRA_STREAM`) |
+| `share_windows` | `share`, `can_share`, `ShareContent`: clipboard | [Windows](share/docs/windows.md) |
+| `share_android` | `share`, `can_share`, `ShareContent`: `am start` (needs `tigr-posix`) | [Android](share/docs/android.md) |
+| `share_stub` | `share`, `can_share`, `ShareContent`: always `False` | [Sharing](share/docs/sharing.md#other-platforms) |
+| `tigr_share` | `ShareContent`, `can_share`: portable, no dependency | [Sharing](share/docs/sharing.md#portable-check) |
+| `share` | the same as `tigr_share`; not in v0.1.1, comes with the next release | [Sharing](share/docs/sharing.md#portable-check) |
 
-## Platform notes
-
-**Android**: fires `android.intent.action.SEND` via `am start`.  The `am`
-activity-manager tool must be on PATH, which is always true for user-space
-processes on AOSP.
-
-**Windows**: there is no native command-line share sheet.  The module falls
-back to copying the text (or file path) to the clipboard via
-`powershell Set-Clipboard` and printing a notification line.
-`can_share()` returns `False` on Windows to signal this.
-
-**Linux**: stub only.  Returns `False` for every call.
-
-## Origin
-
-Ported from `tauri-plugin-share` (MIT/Apache-2.0).
-See `LICENSE-UPSTREAM` for the upstream copyright notice.
+Full index: [share/docs/README.md](share/docs/README.md). Licence: [MIT](share/LICENSE-MIT) or [Apache-2.0](share/LICENSE-APACHE); upstream notice in [LICENSE-UPSTREAM](share/LICENSE-UPSTREAM).

@@ -1,0 +1,9 @@
+"""Portable part of tigr-share: ``ShareContent`` and ``can_share()``.
+
+This package does not share anything and has no dependency. To share, import
+``share``, ``ShareContent`` and ``can_share`` from one platform backend
+(``share_windows``, ``share_android`` or ``share_stub``). Each backend declares
+its own ``ShareContent``, so do not pass the one from this package to it.
+"""
+
+from tigr_share import ShareContent, can_share
