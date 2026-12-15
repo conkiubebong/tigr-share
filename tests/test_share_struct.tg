@@ -2,14 +2,14 @@
 #
 # Run with:
 #   e:\github\Tigr\work\release\v0.2.4\payload\daomai.exe run tests\test_share_struct.tg
-# from E:\github\tigr-share  (or add --path tigr_share if the package isn't on the search path)
+# from E:\github\tigr_share  (or add --path tigr_share if the package isn't on the search path)
 #
 # This test does NOT spawn any processes; it only checks:
 #   1. ShareContent default field values
 #   2. can_share() returns bool
 #   3. share_stub.can_share() == False
 #   4. share_stub.share() == False
-# It is intentionally cross-platform and does not need tigr-process.
+# It is intentionally cross-platform and does not need tigr_process.
 
 from tigr_share import ShareContent, can_share
 from share_stub import share as stub_share

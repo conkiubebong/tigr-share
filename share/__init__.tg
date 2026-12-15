@@ -1,4 +1,4 @@
-"""Portable part of tigr-share: ``ShareContent`` and ``can_share()``.
+"""Portable part of tigr_share: ``ShareContent`` and ``can_share()``.
 
 This package does not share anything and has no dependency. To share, import
 ``share``, ``ShareContent`` and ``can_share`` from one platform backend

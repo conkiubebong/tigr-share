@@ -1,4 +1,4 @@
-# tigr-share documentation
+# tigr_share documentation
 
 | Page | Contents |
 |---|---|

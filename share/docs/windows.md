@@ -1,6 +1,6 @@
 # Windows
 
-`share_windows` does not open a share sheet. It copies to the clipboard by running `powershell -NoProfile -NonInteractive -Command "Set-Clipboard -Value $env:TIGR_SHARE_TEXT"`, so `can_share()` returns `False`. It uses `tigr-process`.
+`share_windows` does not open a share sheet. It copies to the clipboard by running `powershell -NoProfile -NonInteractive -Command "Set-Clipboard -Value $env:TIGR_SHARE_TEXT"`, so `can_share()` returns `False`. It uses `tigr_process`.
 
 ## What is copied
 
@@ -36,8 +36,8 @@ The text, URL or path goes to PowerShell in the environment variable `TIGR_SHARE
 
 ## Test
 
-From the repository folder, with `<tigr-process>` the folder of that module. The test overwrites the clipboard.
+From the repository folder, with `<tigr_process>` the folder of that module. The test overwrites the clipboard.
 
 ```sh
-daomai run --path . --path <tigr-process> tests/test_share_windows.tg
+daomai run --path . --path <tigr_process> tests/test_share_windows.tg
 ```

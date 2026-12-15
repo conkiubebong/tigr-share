@@ -1,4 +1,4 @@
-"""Runtime platform detection for tigr-share.
+"""Runtime platform detection for tigr_share.
 
 Returned strings match the target identifiers in update.json:
   "android"  — /system/build.prop is present (all AOSP devices)

@@ -6,10 +6,10 @@ This backend has not been verified on an Android device.
 
 ## Extra modules
 
-The backend uses `tigr-process`, whose Linux adapter imports `posix`, `posix_proc` and `posix_const` from [`tigr-posix`](https://github.com/conkiubebong/tigr-posix). `tigr-share` does not declare `tigr-posix` as a dependency, and `tigr-posix` lists no release yet. Build with a checkout of it on the search path:
+The backend uses `tigr_process`, whose Linux adapter imports `posix`, `posix_proc` and `posix_const` from [`tigr_posix`](https://github.com/conkiubebong/tigr_posix). `tigr_share` does not declare `tigr_posix` as a dependency, and `tigr_posix` lists no release yet. Build with a checkout of it on the search path:
 
 ```sh
-daomai build app.tg -o app --target=linux --path path/to/tigr-posix
+daomai build app.tg -o app --target=linux --path path/to/tigr_posix
 ```
 
 ## Example

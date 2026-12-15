@@ -1,8 +1,8 @@
 # test_share_windows.tg — shared text must reach the clipboard as data, never run as PowerShell.
 #
-# Windows x64 only; needs tigr-process. It OVERWRITES THE CLIPBOARD.
+# Windows x64 only; needs tigr_process. It OVERWRITES THE CLIPBOARD.
 # Run from the repository folder:
-#   daomai run --path . --path <tigr-process> tests\test_share_windows.tg
+#   daomai run --path . --path <tigr_process> tests\test_share_windows.tg
 #
 # Every hostile string tries to create a marker file in %TEMP%. The test fails
 # if a marker appears or if the clipboard does not hold the string unchanged.

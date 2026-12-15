@@ -2,7 +2,7 @@
 
 ## Capabilities
 
-Distribution `tigr-share` exposes the following import names.
+Distribution `tigr_share` exposes the following import names.
 
 | Import | Capability | Platform |
 |---|---|---|
@@ -35,6 +35,6 @@ See [LICENSE-UPSTREAM](LICENSE-UPSTREAM) for the upstream copyright notice.
 ## Dependencies
 
 - `share`, `tigr_share`: none (only `fs` standard library)
-- `share_android`: `tigr-process` (proc_command, proc_linux), which imports `tigr-posix` (not declared in update.json)
-- `share_windows`: `tigr-process` (proc_command, proc_windows)
+- `share_android`: `tigr_process` (proc_command, proc_linux), which imports `tigr_posix` (not declared in update.json)
+- `share_windows`: `tigr_process` (proc_command, proc_windows)
 - `share_stub`: none

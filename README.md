@@ -1,11 +1,11 @@
-# tigr-share
+# tigr_share
 
 Share text, a URL or a file from Tigr. Android gets the system send intent, Windows copies to the clipboard, and a stub returns `False` elsewhere. Ported from [`tauri-plugin-share`](https://github.com/tauri-apps/tauri-plugin-share) (MIT/Apache-2.0). The verified target is Windows x64.
 
 ## Install
 
 ```sh
-daomai install tigr-share
+daomai install tigr_share
 ```
 
 ## Quick start
@@ -31,7 +31,7 @@ In release v0.1.1 and earlier, text passed to `share_windows` can run PowerShell
 | Import | Gives | Page |
 |---|---|---|
 | `share_windows` | `share`, `can_share`, `ShareContent`: clipboard | [Windows](share/docs/windows.md) |
-| `share_android` | `share`, `can_share`, `ShareContent`: `am start` (needs `tigr-posix`) | [Android](share/docs/android.md) |
+| `share_android` | `share`, `can_share`, `ShareContent`: `am start` (needs `tigr_posix`) | [Android](share/docs/android.md) |
 | `share_stub` | `share`, `can_share`, `ShareContent`: always `False` | [Sharing](share/docs/sharing.md#other-platforms) |
 | `tigr_share` | `ShareContent`, `can_share`: portable, no dependency | [Sharing](share/docs/sharing.md#portable-check) |
 | `share` | the same as `tigr_share`; not in v0.1.1, comes with the next release | [Sharing](share/docs/sharing.md#portable-check) |

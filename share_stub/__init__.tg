@@ -1,4 +1,4 @@
-"""Linux / unknown-platform stub for tigr-share.
+"""Linux / unknown-platform stub for tigr_share.
 
 Linux does not ship a universal share sheet.  Desktop environments
 (GNOME, KDE) have their own D-Bus-based mechanisms; there is no shell
