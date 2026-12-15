@@ -1,6 +1,10 @@
 {
   "name": "tigr_share",
   "description": "OS share sheet for Android, iOS and Windows.",
+  "summary": "Share text, a URL or a file: Android system send intent, Windows clipboard copy, and a stub returning False elsewhere (port of tauri-plugin-share).",
+  "domain": "ui-desktop",
+  "use_when": "Use it to invoke the platform share action; on Windows it only copies to the clipboard.",
+  "keywords": ["share", "share sheet", "intent", "clipboard", "android", "send", "tauri"],
   "latest": "v0.2.0",
   "versions": {
     "v0.1.1": {
