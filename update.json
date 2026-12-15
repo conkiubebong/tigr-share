@@ -1,7 +1,7 @@
 {
   "name": "tigr_share",
   "description": "OS share sheet for Android, iOS and Windows.",
-  "latest": "v0.1.1",
+  "latest": "v0.2.0",
   "versions": {
     "v0.1.1": {
       "url": "https://github.com/conkiubebong/tigr-share/releases/download/v0.1.1/tigr-share-v0.1.1.zip",
@@ -9,6 +9,14 @@
       "date": "2026-12-12",
       "dependencies": {
         "tigr-process": "v0.3.0"
+      }
+    },
+    "v0.2.0": {
+      "url": "https://github.com/conkiubebong/tigr_share/releases/download/v0.2.0/tigr_share-v0.2.0.zip",
+      "sha256": "5d152f73753717bc11d44ac6dd8d5c91fa47d3040143268fa1000fa412757f0c",
+      "date": "2026-12-15",
+      "dependencies": {
+        "tigr_process": "v0.4.0"
       }
     }
   },
